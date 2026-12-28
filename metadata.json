@@ -1,0 +1,6 @@
+{
+  "name": "SPARTA.FUN",
+  "description": "Мрачный эпический кликер и прокачка спартанца-наставника с живой полосой ярости, таймингом «ЭТО СПАРТА!» и преображающимся полем боя.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

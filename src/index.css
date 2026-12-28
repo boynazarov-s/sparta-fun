@@ -1,0 +1,256 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Pixelify Sans", "JetBrains Mono", ui-monospace, monospace;
+  --font-sans: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-obsidian: #100B0B;
+  --color-basalt: #181110;
+  --color-stone: #211816;
+  --color-stone-hover: #2B1F1C;
+  --color-edge: #3D2D28;
+  --color-edge-strong: #634941;
+  --color-parchment: #EFE6D6;
+  --color-ash: #B1A290;
+  --color-crimson: #AD2218;
+  --color-crimson-bright: #DC3426;
+  --color-crimson-deep: #56100B;
+  --color-bronze: #C69244;
+  --color-bronze-light: #F0CA78;
+  --color-moon: #E8D5BC;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-obsidian);
+    color: var(--color-parchment);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: none;
+    color-scheme: dark;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--color-obsidian);
+    color: var(--color-parchment);
+    background-image:
+      linear-gradient(rgba(232, 213, 188, 0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(232, 213, 188, 0.025) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+}
+
+/* Authentic 32-bit pixel rendering */
+.pixel-canvas {
+  image-rendering: -moz-crisp-edges;
+  image-rendering: -webkit-crisp-edges;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* Subtle CRT scanline texture overlay */
+.pixel-scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0.16) 2px,
+    rgba(0, 0, 0, 0.16) 4px
+  );
+}
+
+/* Hard 16/32-bit beveled stone panel */
+.pixel-panel {
+  border: 2px solid #090606;
+  box-shadow:
+    inset 2px 2px 0 rgba(239, 230, 214, 0.1),
+    inset -2px -2px 0 rgba(0, 0, 0, 0.55),
+    0 4px 0 rgba(0, 0, 0, 0.45);
+}
+
+/* Pressed / inset 16/32-bit trough */
+.pixel-well {
+  border: 2px solid #090606;
+  box-shadow:
+    inset 2px 2px 0 rgba(0, 0, 0, 0.65),
+    inset -2px -2px 0 rgba(239, 230, 214, 0.06);
+}
+
+/* Tactile beveled button */
+.pixel-btn {
+  border: 2px solid #090606;
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 240, 216, 0.22),
+    inset -2px -2px 0 rgba(0, 0, 0, 0.45),
+    0 3px 0 #090606;
+  transition: transform 80ms steps(2), filter 100ms ease;
+}
+
+.pixel-btn:hover:not(:disabled) {
+  filter: brightness(1.09);
+}
+
+.pixel-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow:
+    inset 2px 2px 0 rgba(0, 0, 0, 0.35),
+    inset -2px -2px 0 rgba(255, 240, 216, 0.12),
+    0 1px 0 #090606;
+}
+
+/* Cinematic "ЭТО СПАРТА!" zoom + stepped retro shake */
+@keyframes sparta-zoom-shake {
+  0% { transform: scale(1) translate(0, 0); }
+  12% { transform: scale(1.08) translate(-8px, 4px); }
+  26% { transform: scale(1.065) translate(8px, -6px); }
+  42% { transform: scale(1.045) translate(-6px, 4px); }
+  62% { transform: scale(1.025) translate(4px, -2px); }
+  82% { transform: scale(1.01) translate(-2px, 1px); }
+  100% { transform: scale(1) translate(0, 0); }
+}
+
+.arena-sparta-impact {
+  animation: sparta-zoom-shake 480ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Standard push nudge */
+@keyframes sparta-push-shake {
+  0% { transform: translateX(0); }
+  30% { transform: translateX(6px); }
+  65% { transform: translateX(-3px); }
+  100% { transform: translateX(0); }
+}
+
+.arena-push-impact {
+  animation: sparta-push-shake 170ms steps(4);
+}
+
+/* Heavy miss thud */
+@keyframes sparta-miss-drop {
+  0% { transform: translateY(0); filter: saturate(1); }
+  25% { transform: translateY(8px); filter: saturate(0.4) brightness(0.75); }
+  60% { transform: translateY(-2px); filter: saturate(0.7) brightness(0.9); }
+  100% { transform: translateY(0); filter: saturate(1); }
+}
+
+.arena-miss-impact {
+  animation: sparta-miss-drop 380ms steps(6);
+}
+
+/* Dramatic "ЭТО СПАРТА!" pixel banner */
+@keyframes sparta-cry-pop {
+  0% {
+    transform: translate(-50%, -44%) scale(0.65);
+    opacity: 0;
+  }
+  16% {
+    transform: translate(-50%, -52%) scale(1.12);
+    opacity: 1;
+  }
+  72% {
+    transform: translate(-50%, -55%) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -66%) scale(0.96);
+    opacity: 0;
+  }
+}
+
+.sparta-cry-banner {
+  animation: sparta-cry-pop 900ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Stepped floating glory value */
+@keyframes float-glory {
+  0% {
+    transform: translate(-50%, 0) scale(0.9);
+    opacity: 0;
+  }
+  16% {
+    transform: translate(-50%, -14px) scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -66px) scale(1);
+    opacity: 0;
+  }
+}
+
+.float-glory-text {
+  animation: float-glory 780ms steps(14) forwards;
+}
+
+/* Crimson screen flash */
+@keyframes crimson-flash {
+  0% { opacity: 0.45; }
+  100% { opacity: 0; }
+}
+
+.sparta-crimson-flash {
+  animation: crimson-flash 360ms steps(6) forwards;
+}
+
+/* Blood damage edge vignette when hero takes HP damage */
+@keyframes blood-vignette-fade {
+  0% { opacity: 0.88; }
+  25% { opacity: 0.65; }
+  100% { opacity: 0; }
+}
+
+.blood-vignette-splash {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 0, 0, 0) 42%,
+    rgba(138, 16, 12, 0.58) 76%,
+    rgba(92, 6, 4, 0.92) 100%
+  );
+  animation: blood-vignette-fade 880ms ease-out forwards;
+}
+
+/* Playful trolling popup animation */
+@keyframes troll-banner-pop {
+  0% {
+    transform: translate(-50%, -18px) scale(0.8);
+    opacity: 0;
+  }
+  16% {
+    transform: translate(-50%, 0) scale(1.06);
+    opacity: 1;
+  }
+  78% {
+    transform: translate(-50%, 0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -16px) scale(0.94);
+    opacity: 0;
+  }
+}
+
+.troll-banner-pop {
+  animation: troll-banner-pop 2800ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .arena-sparta-impact,
+  .arena-push-impact,
+  .arena-miss-impact,
+  .sparta-cry-banner,
+  .float-glory-text,
+  .sparta-crimson-flash,
+  .blood-vignette-splash,
+  .troll-banner-pop {
+    animation-duration: 0.01ms !important;
+  }
+}
