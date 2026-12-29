@@ -8,6 +8,7 @@ import {
   Monitor,
   Music,
   RotateCcw,
+  Send,
   Settings,
   Volume2,
   VolumeX,
@@ -302,19 +303,31 @@ export const BottomSections: React.FC<BottomSectionsProps> = ({
           </div>
         </div>
 
-        {/* Bottom row of Settings: Creator's Instagram link */}
+        {/* Bottom row of Settings: Creator's Instagram & Telegram links */}
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-edge pt-4">
           <span className="text-xs text-ash">{strings.instagramLabel}</span>
-          <a
-            href="https://www.instagram.com/boynazarov_kamol1/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="pixel-btn inline-flex items-center gap-2 bg-basalt px-4 py-2 font-display text-xs font-bold tracking-wide text-bronze-light transition-colors hover:bg-crimson hover:text-parchment whitespace-nowrap"
-          >
-            <Instagram className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>@boynazarov_kamol1</span>
-            <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-80" aria-hidden="true" />
-          </a>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <a
+              href="https://www.instagram.com/boynazarov_kamol1/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="pixel-btn inline-flex items-center gap-2 bg-basalt px-4 py-2 font-display text-xs font-bold tracking-wide text-bronze-light transition-colors hover:bg-crimson hover:text-parchment whitespace-nowrap"
+            >
+              <Instagram className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>@boynazarov_kamol1</span>
+              <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-80" aria-hidden="true" />
+            </a>
+            <a
+              href="https://t.me/Bynazrv"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="pixel-btn inline-flex items-center gap-2 bg-basalt px-4 py-2 font-display text-xs font-bold tracking-wide text-moon transition-colors hover:bg-crimson hover:text-parchment whitespace-nowrap"
+            >
+              <Send className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>@Bynazrv</span>
+              <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-80" aria-hidden="true" />
+            </a>
+          </div>
         </div>
       </section>
 

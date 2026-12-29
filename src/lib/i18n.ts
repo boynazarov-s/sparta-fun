@@ -171,10 +171,14 @@ export interface UIStrings {
   yesLabel: string;
   noLabel: string;
   instagramLabel: string;
+  telegramLabel: string;
   footerControls: string;
   footerSave: string;
   congratsTitle: string;
   congratsSubtitle: string;
+  introTitle: string;
+  introSubtitle: string;
+  introSkip: string;
 }
 
 const TRANSLATIONS: Record<LanguageCode, UIStrings> = {
@@ -327,11 +331,15 @@ const TRANSLATIONS: Record<LanguageCode, UIStrings> = {
     resetConfirm: 'Удалить сохранение?',
     yesLabel: 'Да',
     noLabel: 'Нет',
-    instagramLabel: 'Instagram автора',
+    instagramLabel: 'Instagram и Telegram автора',
+    telegramLabel: 'Telegram',
     footerControls: 'Управление: тап/клик или Пробел — удар · B / Shift / ПКМ — блок',
     footerSave: 'SPARTA.FUN · Сохранение выполняется автоматически в браузере',
     congratsTitle: 'Поздравляем!',
     congratsSubtitle: 'Вы получили достижение',
+    introTitle: 'ГЕРОЙ ВОЗВРАЩАЕТСЯ',
+    introSubtitle: 'Фермопилы снова зовут в бой',
+    introSkip: 'Пропустить',
   },
   en: {
     navArena: 'Arena',
@@ -482,11 +490,15 @@ const TRANSLATIONS: Record<LanguageCode, UIStrings> = {
     resetConfirm: 'Delete save?',
     yesLabel: 'Yes',
     noLabel: 'No',
-    instagramLabel: "Creator's Instagram",
+    instagramLabel: "Creator's Instagram & Telegram",
+    telegramLabel: 'Telegram',
     footerControls: 'Controls: tap/click or Space — strike · B / Shift / Right-click — block',
     footerSave: 'SPARTA.FUN · Progress auto-saves in your browser',
     congratsTitle: 'Congratulations!',
     congratsSubtitle: 'Achievement unlocked',
+    introTitle: 'THE HERO RETURNS',
+    introSubtitle: 'Thermopylae calls to battle once more',
+    introSkip: 'Skip',
   },
   uz: {
     navArena: 'Arena',
@@ -637,11 +649,15 @@ const TRANSLATIONS: Record<LanguageCode, UIStrings> = {
     resetConfirm: 'Saqlashni o‘chirishmi?',
     yesLabel: 'Ha',
     noLabel: 'Yo‘q',
-    instagramLabel: 'Muallif Instagrami',
+    instagramLabel: 'Muallif Instagram va Telegram',
+    telegramLabel: 'Telegram',
     footerControls: 'Boshqaruv: ekran/Probel — zarba · B / Shift — blok',
     footerSave: 'SPARTA.FUN · Natija brauzerda avtomatik saqlanadi',
     congratsTitle: 'Tabriklaymiz!',
     congratsSubtitle: 'Yutuq qo‘lga kiritildi',
+    introTitle: 'QAHRAMON QAYTMOQDA',
+    introSubtitle: 'Termopila yana jangga chorlaydi',
+    introSkip: 'O‘tkazib yuborish',
   },
   es: {
     navArena: 'Arena',
@@ -792,11 +808,15 @@ const TRANSLATIONS: Record<LanguageCode, UIStrings> = {
     resetConfirm: '¿Borrar partida?',
     yesLabel: 'Sí',
     noLabel: 'No',
-    instagramLabel: 'Instagram del creador',
+    instagramLabel: 'Instagram y Telegram del creador',
+    telegramLabel: 'Telegram',
     footerControls: 'Controles: tocar o Espacio — golpe · B / Shift — bloqueo',
     footerSave: 'SPARTA.FUN · Guardado automático en el navegador',
     congratsTitle: '¡Felicidades!',
     congratsSubtitle: 'Has conseguido un logro',
+    introTitle: 'EL HÉROE REGRESA',
+    introSubtitle: 'Las Termópilas vuelven a llamar al combate',
+    introSkip: 'Saltar',
   },
   de: {
     navArena: 'Arena',
@@ -947,11 +967,15 @@ const TRANSLATIONS: Record<LanguageCode, UIStrings> = {
     resetConfirm: 'Spielstand löschen?',
     yesLabel: 'Ja',
     noLabel: 'Nein',
-    instagramLabel: 'Instagram des Erstellers',
+    instagramLabel: 'Instagram & Telegram des Erstellers',
+    telegramLabel: 'Telegram',
     footerControls: 'Steuerung: Tippen / Leertaste — Schlag · B / Shift — Block',
     footerSave: 'SPARTA.FUN · Speichert automatisch im Browser',
     congratsTitle: 'Glückwunsch!',
     congratsSubtitle: 'Erfolg freigeschaltet',
+    introTitle: 'DER HELD KEHRT ZURÜCK',
+    introSubtitle: 'Die Thermopylen rufen erneut zur Schlacht',
+    introSkip: 'Überspringen',
   },
   fr: {
     navArena: 'Arène',
@@ -1102,11 +1126,15 @@ const TRANSLATIONS: Record<LanguageCode, UIStrings> = {
     resetConfirm: 'Supprimer la sauvegarde ?',
     yesLabel: 'Oui',
     noLabel: 'Non',
-    instagramLabel: 'Instagram du créateur',
+    instagramLabel: 'Instagram & Telegram du créateur',
+    telegramLabel: 'Telegram',
     footerControls: 'Contrôles : clic / Espace — frapper · B / Shift — bloquer',
     footerSave: 'SPARTA.FUN · Sauvegarde automatique dans le navigateur',
     congratsTitle: 'Félicitations !',
     congratsSubtitle: 'Succès débloqué',
+    introTitle: 'LE HÉROS EST DE RETOUR',
+    introSubtitle: 'Les Thermopyles appellent de nouveau au combat',
+    introSkip: 'Passer',
   },
   tr: {
     navArena: 'Arena',
@@ -1257,11 +1285,15 @@ const TRANSLATIONS: Record<LanguageCode, UIStrings> = {
     resetConfirm: 'Kayıt silinsin mi?',
     yesLabel: 'Evet',
     noLabel: 'Hayır',
-    instagramLabel: 'Yapımcının Instagramı',
+    instagramLabel: 'Yapımcının Instagram ve Telegramı',
+    telegramLabel: 'Telegram',
     footerControls: 'Kontroller: tıkla / Boşluk — saldır · B / Shift — blok',
     footerSave: 'SPARTA.FUN · Tarayıcıda otomatik kaydedilir',
     congratsTitle: 'Tebrikler!',
     congratsSubtitle: 'Başarım kazanıldı',
+    introTitle: 'KAHRAMAN GERİ DÖNÜYOR',
+    introSubtitle: 'Termopylai yeniden savaşa çağırıyor',
+    introSkip: 'Atla',
   },
 };
 

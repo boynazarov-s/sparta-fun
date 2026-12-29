@@ -9,6 +9,7 @@ import {
 import { RageTimingBar } from './components/RageTimingBar';
 import { EnemyStatsCard } from './components/EnemyStatsCard';
 import { FireworksOverlay } from './components/FireworksOverlay';
+import { IntroCutscene } from './components/IntroCutscene';
 import { MentorCard } from './components/MentorCard';
 import { AdminPanel } from './components/AdminPanel';
 import { CodeFeedback, PromoCodeBar } from './components/PromoCodeBar';
@@ -259,6 +260,7 @@ export default function App() {
   const [warCryRemaining, setWarCryRemaining] = useState(0);
   const [warCryCooldown, setWarCryCooldown] = useState(0);
   const [showPrestigeModal, setShowPrestigeModal] = useState(false);
+  const [showIntro, setShowIntro] = useState(() => save.wave === 1 && save.totalHits === 0);
   const [manualPaused, setManualPaused] = useState(false);
   const [shopHovered, setShopHovered] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
@@ -274,15 +276,18 @@ export default function App() {
   const [offlineGain, setOfflineGain] = useState<number | null>(null);
   const [toastText, setToastText] = useState<string | null>(null);
 
+  const showIntroRef = useRef(showIntro);
+  showIntroRef.current = showIntro;
   const warCryActive = warCryRemaining > 0;
   const gameOver = save.heroHp <= 0;
-  const pauseReason: 'none' | 'manual' | 'shop' | 'modal' = showPrestigeModal
-    ? 'modal'
-    : manualPaused
-      ? 'manual'
-      : shopHovered
-        ? 'shop'
-        : 'none';
+  const pauseReason: 'none' | 'manual' | 'shop' | 'modal' =
+    showIntro || showPrestigeModal
+      ? 'modal'
+      : manualPaused
+        ? 'manual'
+        : shopHovered
+          ? 'shop'
+          : 'none';
   const paused = pauseReason !== 'none';
 
   const derived = useMemo(
@@ -498,7 +503,7 @@ export default function App() {
 
   // Core tap-to-attack handler (no moving stick or yellow zone — pure responsive tap & crit!)
   const handleStrike = useCallback(() => {
-    if (saveRef.current.heroHp <= 0) return;
+    if (showIntroRef.current || saveRef.current.heroHp <= 0) return;
 
     // Clicking while paused resumes cleanly
     if (pausedRef.current) {
@@ -1343,6 +1348,7 @@ export default function App() {
     setBossVisualHold(null);
     resetEnemyAttack(false, 1, false);
     strikeCooldownRef.current = 0;
+    setShowIntro(true);
 
     setSave((prev) => {
       const startHp = calcEnemyMaxHp(1);
@@ -1386,6 +1392,7 @@ export default function App() {
     setBossVisualHold(null);
     resetEnemyAttack(false, 1, false);
     strikeCooldownRef.current = 0;
+    setShowIntro(true);
 
     setSave((prev) => {
       const startHp = calcEnemyMaxHp(1);
@@ -1493,6 +1500,7 @@ export default function App() {
     setMusicVolume(fresh.musicVolume);
     setSave(fresh);
     lastRankTitleRef.current = getRankForGlory(0).current.title;
+    setShowIntro(true);
   }, [resetEnemyAttack]);
 
   // Chief Admin handlers
@@ -2335,6 +2343,16 @@ export default function App() {
         congratsTitle={strings.congratsTitle}
         congratsSubtitle={strings.congratsSubtitle}
         onDone={handleFireworksDone}
+      />
+
+      {/* Short hero return cutscene on game start / restart */}
+      <IntroCutscene
+        active={showIntro}
+        eyebrow="SPARTA.FUN · BETA"
+        title={strings.introTitle}
+        subtitle={strings.introSubtitle}
+        skipLabel={strings.introSkip}
+        onComplete={() => setShowIntro(false)}
       />
 
       {/* Playful trolling popup */}

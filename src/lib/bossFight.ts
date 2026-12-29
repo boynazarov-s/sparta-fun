@@ -17,10 +17,10 @@ export function getEnemyAttackCooldown(
   enraged: boolean
 ): number {
   if (isBoss) {
-    const base = Math.max(1.5, 1.85 - (chapterNumber - 1) * 0.08);
-    return enraged ? Math.max(1.3, base - 0.2) : base;
+    const base = Math.max(2.0, 2.75 - (chapterNumber - 1) * 0.12);
+    return enraged ? Math.max(1.85, base - 0.25) : base;
   }
-  return Math.max(1.5, 2.0 - (chapterNumber - 1) * 0.08);
+  return Math.max(2.0, 3.0 - (chapterNumber - 1) * 0.14);
 }
 
 export function getEnemyTelegraphDuration(
@@ -29,10 +29,10 @@ export function getEnemyTelegraphDuration(
   enraged: boolean
 ): number {
   if (isBoss) {
-    const base = Math.max(0.75, 0.95 - (chapterNumber - 1) * 0.04);
-    return enraged ? Math.max(0.68, base - 0.08) : base;
+    const base = Math.max(0.9, 1.2 - (chapterNumber - 1) * 0.05);
+    return enraged ? Math.max(0.8, base - 0.1) : base;
   }
-  return Math.max(0.78, 0.98 - (chapterNumber - 1) * 0.04);
+  return Math.max(0.95, 1.25 - (chapterNumber - 1) * 0.05);
 }
 
 export function createInitialBossAttack(
