@@ -24,6 +24,7 @@ export const IntroCutscene: React.FC<IntroCutsceneProps> = ({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
+  const finishRef = useRef<((delayMs?: number) => void) | null>(null);
   const [progress, setProgress] = useState(0);
   const [fading, setFading] = useState(false);
 
@@ -57,13 +58,19 @@ export const IntroCutscene: React.FC<IntroCutsceneProps> = ({
     const startTime = performance.now();
     let rafId = 0;
     let finished = false;
+    let timeoutId: number | null = null;
 
-    const finish = () => {
+    const finish = (delayMs = 240) => {
       if (finished) return;
       finished = true;
       setFading(true);
-      window.setTimeout(() => onCompleteRef.current(), 240);
+      timeoutId = window.setTimeout(() => {
+        timeoutId = null;
+        onCompleteRef.current();
+      }, delayMs);
     };
+
+    finishRef.current = finish;
 
     const drawRect = (x: number, y: number, w: number, h: number, color: string) => {
       ctx.fillStyle = color;
@@ -250,7 +257,7 @@ export const IntroCutscene: React.FC<IntroCutsceneProps> = ({
       drawRect(0, 0, W, 16, '#090606');
       drawRect(0, H - 16, W, 16, '#090606');
 
-      if (elapsed < DURATION_MS) {
+      if (elapsed < DURATION_MS && !finished) {
         rafId = requestAnimationFrame(tick);
       } else {
         finish();
@@ -269,6 +276,8 @@ export const IntroCutscene: React.FC<IntroCutsceneProps> = ({
     window.addEventListener('keydown', onKey);
 
     return () => {
+      finishRef.current = null;
+      if (timeoutId !== null) window.clearTimeout(timeoutId);
       window.removeEventListener('keydown', onKey);
       cancelAnimationFrame(rafId);
     };
@@ -283,8 +292,7 @@ export const IntroCutscene: React.FC<IntroCutsceneProps> = ({
       aria-label={title}
       onClick={() => {
         playClick();
-        setFading(true);
-        window.setTimeout(() => onCompleteRef.current(), 200);
+        finishRef.current?.(200);
       }}
       className={`fixed inset-0 z-50 flex cursor-pointer items-center justify-center bg-[#090606]/95 p-4 transition-opacity duration-200 ${
         fading ? 'opacity-0' : 'opacity-100'
@@ -317,8 +325,7 @@ export const IntroCutscene: React.FC<IntroCutsceneProps> = ({
             onClick={(e) => {
               e.stopPropagation();
               playClick();
-              setFading(true);
-              window.setTimeout(() => onCompleteRef.current(), 180);
+              finishRef.current?.(180);
             }}
             className="pixel-btn absolute right-3 top-3 inline-flex cursor-pointer items-center gap-1.5 bg-basalt/90 px-3 py-1.5 font-display text-xs font-bold tracking-wide text-bronze-light hover:bg-crimson hover:text-parchment"
           >
