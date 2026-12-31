@@ -2,25 +2,33 @@ import React, { useEffect, useRef, useState } from 'react';
 import { FastForward } from 'lucide-react';
 import { playClick } from '../lib/audio';
 
-interface IntroCutsceneProps {
+export type IntroCutsceneMode = 'intro' | 'defeat';
+
+export interface IntroCutsceneProps {
   active: boolean;
+  mode?: IntroCutsceneMode;
   eyebrow: string;
   title: string;
   subtitle: string;
+  defeatReason?: string;
   skipLabel: string;
   onComplete: () => void;
 }
 
-const DURATION_MS = 4200;
+const INTRO_DURATION_MS = 4200;
+const DEFEAT_DURATION_MS = 3200;
 
 export const IntroCutscene: React.FC<IntroCutsceneProps> = ({
   active,
+  mode = 'intro',
   eyebrow,
   title,
   subtitle,
+  defeatReason,
   skipLabel,
   onComplete,
 }) => {
+  const isDefeat = mode === 'defeat';
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
@@ -46,6 +54,8 @@ export const IntroCutscene: React.FC<IntroCutsceneProps> = ({
     canvas.height = H;
     ctx.imageSmoothingEnabled = false;
 
+    const durationMs = isDefeat ? DEFEAT_DURATION_MS : INTRO_DURATION_MS;
+
     const embers = Array.from({ length: 26 }, (_, i) => ({
       x: (i * 41) % W,
       y: (i * 29) % H,
@@ -53,6 +63,15 @@ export const IntroCutscene: React.FC<IntroCutsceneProps> = ({
       vy: -0.18 - (i % 4) * 0.08,
       size: i % 5 === 0 ? 2 : 1,
       bright: i % 3 === 0,
+    }));
+
+    const ash = Array.from({ length: 30 }, (_, i) => ({
+      x: (i * 37) % W,
+      y: (i * 23) % H,
+      vx: -0.22 - (i % 3) * 0.1,
+      vy: 0.28 + (i % 4) * 0.1,
+      size: i % 5 === 0 ? 2 : 1,
+      warm: i % 4 === 0,
     }));
 
     const startTime = performance.now();
@@ -77,11 +96,7 @@ export const IntroCutscene: React.FC<IntroCutsceneProps> = ({
       ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
     };
 
-    const tick = (now: number) => {
-      const elapsed = now - startTime;
-      const t = Math.min(1, elapsed / DURATION_MS);
-      setProgress(t);
-
+    const drawIntroFrame = (elapsed: number, t: number) => {
       // Sky gradient bands (dark crimson night over Thermopylae)
       drawRect(0, 0, W, 38, '#12080A');
       drawRect(0, 38, W, 34, '#240E11');
@@ -252,12 +267,138 @@ export const IntroCutscene: React.FC<IntroCutsceneProps> = ({
         ctx.arc(bladeX + 1, bladeY, 6 + burst * 28, 0, Math.PI * 2);
         ctx.stroke();
       }
+    };
+
+    const drawDefeatFrame = (elapsed: number, t: number) => {
+      // Darkening crimson dusk sky
+      drawRect(0, 0, W, 42, '#0B0607');
+      drawRect(0, 42, W, 38, '#1A0B0D');
+      drawRect(0, 80, W, 36, '#321011');
+      drawRect(0, 116, W, 16, '#481414');
+      drawRect(0, 132, W, 48, '#0E0807');
+
+      // Dimming blood moon
+      const moonX = 160;
+      const moonY = 58;
+      drawRect(moonX - 28, moonY - 28, 56, 56, 'rgba(180,36,28,0.12)');
+      ctx.fillStyle = '#C96D56';
+      ctx.beginPath();
+      ctx.arc(moonX, moonY, 18, 0, Math.PI * 2);
+      ctx.fill();
+      drawRect(moonX - 6, moonY - 5, 5, 4, '#9E4B39');
+      drawRect(moonX + 4, moonY + 4, 6, 4, '#8A3E2F');
+
+      // Distant mountains
+      ctx.fillStyle = '#14090A';
+      ctx.beginPath();
+      ctx.moveTo(0, 132);
+      ctx.lineTo(0, 98);
+      ctx.lineTo(62, 72);
+      ctx.lineTo(118, 102);
+      ctx.lineTo(188, 70);
+      ctx.lineTo(256, 98);
+      ctx.lineTo(320, 78);
+      ctx.lineTo(320, 132);
+      ctx.closePath();
+      ctx.fill();
+
+      // Cliff ground
+      drawRect(0, 128, W, 52, '#1D1210');
+      drawRect(0, 128, W, 3, '#52392A');
+      for (let sx = 10; sx < W; sx += 26) {
+        drawRect(sx, 136, 18, 4, '#261714');
+      }
+
+      // Collapse timeline: 0..0.42 hero kneels & falls, 0.42..1.0 resting with blade upright
+      const fallT = Math.min(1, t / 0.42);
+      const easeFall = 1 - Math.pow(1 - fallT, 2);
+      const heroX = 148;
+      const dropY = easeFall * 22;
+
+      // Ground shadow & subtle crimson pool
+      drawRect(heroX - 24, 126, 62, 4, 'rgba(0,0,0,0.55)');
+      if (t > 0.25) {
+        const poolW = Math.min(48, (t - 0.25) * 85);
+        drawRect(heroX - poolW * 0.45, 129, poolW, 2, '#6E1414');
+      }
+
+      // Fallen sword planted firmly into the stone beside him
+      const swordX = heroX + 26;
+      const swordTilt = Math.min(1, t * 1.9);
+      const swordTopY = 92 + swordTilt * 8;
+      drawRect(swordX, swordTopY, 3, 28, '#B8B0A6');
+      drawRect(swordX - 3, swordTopY + 1, 9, 3, '#9E7334');
+      drawRect(swordX, swordTopY - 4, 3, 5, '#5E4229');
+
+      // Crimson cape settling heavily to the left
+      const capeWave = Math.sin(elapsed * 0.008) * (2 - easeFall * 1.2);
+      ctx.fillStyle = '#731616';
+      ctx.beginPath();
+      ctx.moveTo(heroX - 2, 102 + dropY);
+      ctx.lineTo(heroX - 30, 126 + capeWave * 0.25);
+      ctx.lineTo(heroX - 4, 128);
+      ctx.lineTo(heroX + 10, 114 + dropY * 0.6);
+      ctx.closePath();
+      ctx.fill();
+
+      // Fallen body / cuirass
+      drawRect(heroX - 6, 104 + dropY, 18, 12, '#8E642C');
+      drawRect(heroX - 4, 106 + dropY, 14, 8, '#B0803C');
+      // Legs resting
+      drawRect(heroX - 18, 118 + dropY * 0.4, 14, 6, '#3D2B20');
+      drawRect(heroX - 10, 121 + dropY * 0.3, 8, 4, '#9E7232');
+
+      // Helmet bowing downward
+      const helmY = 92 + dropY * 1.05;
+      drawRect(heroX - 2, helmY, 12, 11, '#A67834');
+      drawRect(heroX + 4, helmY + 4, 6, 2, '#0A0606');
+      drawRect(heroX - 5, helmY - 3, 12, 4, '#9E1F1F');
+
+      // Cracked bronze shield tumbling into dust on the right
+      const shieldSlide = Math.min(1, t / 0.55);
+      const sx = heroX + 10 + shieldSlide * 26;
+      const sy = 122;
+      ctx.fillStyle = '#7A5422';
+      ctx.beginPath();
+      ctx.ellipse(sx, sy + 4, 10, 5, 0.12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#8F241D';
+      ctx.beginPath();
+      ctx.ellipse(sx, sy + 3.5, 7, 3.2, 0.12, 0, Math.PI * 2);
+      ctx.fill();
+      // Crack line across shield
+      drawRect(sx - 2, sy + 1, 2, 5, '#0C0707');
+
+      // Falling ash & cooling embers
+      for (const a of ash) {
+        a.x = (a.x + a.vx + W) % W;
+        a.y = (a.y + a.vy + H) % H;
+        drawRect(a.x, a.y, a.size, a.size, a.warm ? '#C9412D' : '#6A5B56');
+      }
+
+      // Brief crimson flash on initial blow (0..0.18)
+      if (t < 0.18) {
+        const flashAlpha = (1 - t / 0.18) * 0.42;
+        drawRect(0, 0, W, H, `rgba(180,24,24,${flashAlpha.toFixed(3)})`);
+      }
+    };
+
+    const tick = (now: number) => {
+      const elapsed = now - startTime;
+      const t = Math.min(1, elapsed / durationMs);
+      setProgress(t);
+
+      if (isDefeat) {
+        drawDefeatFrame(elapsed, t);
+      } else {
+        drawIntroFrame(elapsed, t);
+      }
 
       // Subtle vignette & letterbox cinema bars
       drawRect(0, 0, W, 16, '#090606');
       drawRect(0, H - 16, W, 16, '#090606');
 
-      if (elapsed < DURATION_MS && !finished) {
+      if (elapsed < durationMs && !finished) {
         rafId = requestAnimationFrame(tick);
       } else {
         finish();
@@ -281,9 +422,11 @@ export const IntroCutscene: React.FC<IntroCutsceneProps> = ({
       window.removeEventListener('keydown', onKey);
       cancelAnimationFrame(rafId);
     };
-  }, [active]);
+  }, [active, isDefeat]);
 
   if (!active) return null;
+
+  const captionEyebrow = isDefeat ? (defeatReason ?? eyebrow) : eyebrow;
 
   return (
     <div
@@ -298,23 +441,43 @@ export const IntroCutscene: React.FC<IntroCutsceneProps> = ({
         fading ? 'opacity-0' : 'opacity-100'
       }`}
     >
-      <div className="pixel-panel relative w-full max-w-[780px] overflow-hidden border-bronze/70 bg-basalt shadow-2xl">
-        <div className="relative aspect-video w-full overflow-hidden bg-[#12080A]">
+      <div
+        className={`pixel-panel relative w-full max-w-[780px] overflow-hidden bg-basalt shadow-2xl ${
+          isDefeat ? 'border-crimson/70' : 'border-bronze/70'
+        }`}
+      >
+        <div
+          className={`relative aspect-video w-full overflow-hidden ${
+            isDefeat ? 'bg-[#0B0607]' : 'bg-[#12080A]'
+          }`}
+        >
           <canvas
             ref={canvasRef}
-            className="pixel-canvas h-full w-full block"
+            className="pixel-canvas block h-full w-full"
           />
           <div className="pixel-scanlines pointer-events-none absolute inset-0 opacity-30" />
 
           {/* Cinematic caption bar */}
           <div className="pointer-events-none absolute inset-x-0 bottom-4 px-5 text-center sm:bottom-7">
-            <p className="font-mono text-[10px] font-bold tracking-[0.28em] text-bronze-light uppercase sm:text-xs">
-              {eyebrow}
+            <p
+              className={`font-mono text-[10px] font-bold tracking-[0.28em] uppercase sm:text-xs ${
+                isDefeat ? 'text-crimson-bright/90' : 'text-bronze-light'
+              }`}
+            >
+              {captionEyebrow}
             </p>
-            <h2 className="mt-1 font-display text-2xl font-bold tracking-wider text-parchment drop-shadow-[0_2px_0_#090606] sm:text-4xl">
+            <h2
+              className={`mt-1 font-display text-2xl font-bold tracking-wider drop-shadow-[0_2px_0_#090606] sm:text-4xl ${
+                isDefeat ? 'text-crimson-bright' : 'text-parchment'
+              }`}
+            >
               {title}
             </h2>
-            <p className="mt-1 text-xs font-medium text-moon/90 sm:text-sm">
+            <p
+              className={`mt-1 text-xs font-medium sm:text-sm ${
+                isDefeat ? 'text-parchment/85' : 'text-moon/90'
+              }`}
+            >
               {subtitle}
             </p>
           </div>
@@ -327,7 +490,9 @@ export const IntroCutscene: React.FC<IntroCutsceneProps> = ({
               playClick();
               finishRef.current?.(180);
             }}
-            className="pixel-btn absolute right-3 top-3 inline-flex cursor-pointer items-center gap-1.5 bg-basalt/90 px-3 py-1.5 font-display text-xs font-bold tracking-wide text-bronze-light hover:bg-crimson hover:text-parchment"
+            className={`pixel-btn absolute right-3 top-3 inline-flex cursor-pointer items-center gap-1.5 bg-basalt/90 px-3 py-1.5 font-display text-xs font-bold tracking-wide hover:bg-crimson hover:text-parchment ${
+              isDefeat ? 'text-ash' : 'text-bronze-light'
+            }`}
           >
             <span>{skipLabel}</span>
             <FastForward className="h-3.5 w-3.5" aria-hidden="true" />
@@ -337,7 +502,11 @@ export const IntroCutscene: React.FC<IntroCutsceneProps> = ({
         {/* Thin bottom timeline bar */}
         <div className="h-1.5 w-full bg-[#120A09]">
           <div
-            className="h-full origin-left bg-gradient-to-r from-crimson via-crimson-bright to-bronze-light"
+            className={`h-full origin-left bg-gradient-to-r ${
+              isDefeat
+                ? 'from-[#5A1212] via-crimson-bright to-ash'
+                : 'from-crimson via-crimson-bright to-bronze-light'
+            }`}
             style={{ transform: `scaleX(${progress})` }}
           />
         </div>
